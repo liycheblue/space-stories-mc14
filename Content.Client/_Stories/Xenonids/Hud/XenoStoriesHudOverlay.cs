@@ -10,6 +10,7 @@ using Robust.Shared.Enums;
 using Robust.Shared.Timing;
 using Robust.Shared.Utility;
 using System.Numerics;
+using static Robust.Shared.Utility.SpriteSpecifier;
 
 namespace Content.Client._Stories.Xenonids.Hud;
 
@@ -114,8 +115,22 @@ public sealed partial class XenoStoriesHudOverlay : Overlay
             var color = Color.Orange;
             if (_entity.TryGetComponent<RMCFireColorComponent>(uid, out var fireColor))
                 color = fireColor.Color;
-        }
+            // 1. Огонь (белый спрайт огня, окрашивается в цвет физического огня).
+            var fireIcon = new Rsi(_rsiPathBurning, "BurningIndicator");
+            var fireTexture = _sprite.GetFrame(fireIcon, _timing.CurTime);
+            var yOffset = (bounds.Height + sprite.Offset.Y) / 2f - (float)fireTexture.Height / EyeManager.PixelsPerMeter * bounds.Height;
+            var xOffset = (bounds.Width + sprite.Offset.X) / 2f - (float)fireTexture.Width / EyeManager.PixelsPerMeter * bounds.Width;
+            var position = new Vector2(xOffset, yOffset);
+            handle.DrawTexture(fireTexture, position, color);
 
-        handle.SetTransform(Matrix3x2.Identity);
+            // 2. Цифра (уже позиционирована внутри спрайтов). 
+            var digitIcon = new Rsi(_rsiPathBurning, $"BurningIndicator_num_{level}");
+            var digitTexture = _sprite.GetFrame(digitIcon, _timing.CurTime);
+            handle.DrawTexture(digitTexture, position, color);
+
+
+            handle.SetTransform(Matrix3x2.Identity);
+        } // в глаза ебусь. это цикл
+
     }
 }
