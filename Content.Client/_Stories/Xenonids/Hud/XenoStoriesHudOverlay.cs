@@ -13,11 +13,11 @@ using System.Numerics;
 
 namespace Content.Client._Stories.Xenonids.Hud;
 
-public sealed class XenoStoriesHudOverlay : Overlay
+public sealed partial class XenoStoriesHudOverlay : Overlay
 {
-    [Dependency] private readonly IEntityManager _entity = default!;
-    [Dependency] private readonly IPlayerManager _players = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
+    [Dependency] private IEntityManager _entity = default!;
+    [Dependency] private IPlayerManager _players = default!;
+    [Dependency] private IGameTiming _timing = default!;
 
     private readonly ContainerSystem _container;
     private readonly MobStateSystem _mobState;
@@ -56,15 +56,66 @@ public sealed class XenoStoriesHudOverlay : Overlay
 
     protected override void Draw(in OverlayDrawArgs args)
     {
-        // Рисуем только если локальный игрок — ксеноморф.
+        // Рисуем если игрок — ксено
         if (!_entity.HasComponent<XenoComponent>(_players.LocalEntity))
             return;
 
         DrawBurning(in args);
     }
 
-    // Заглушка — логика будет добавлена в следующем коммите.
     private void DrawBurning(in OverlayDrawArgs args)
     {
+        var handle = args.WorldHandle;
+        var eyeRot = args.Viewport.Eye?.Rotation ?? default;
+
+        var scaleMatrix = Matrix3x2.CreateScale(new Vector2(1, 1));
+        var rotationMatrix = Matrix3Helpers.CreateRotation(-eyeRot);
+
+        // Перебираем все сущности с OnFireComponent, SpriteComponent, TransformComponent.
+        var burning = _entity.AllEntityQueryEnumerator<OnFireComponent, SpriteComponent, TransformComponent>();
+        while (burning.MoveNext(out var uid, out var onFire, out var sprite, out var xform))
+        {
+            if (xform.MapID != args.MapId)
+                continue;
+
+            if (_container.IsEntityOrParentInContainer(uid, xform: xform))
+                continue;
+
+            if (!_xenoQuery.HasComp(uid))
+                continue;
+
+            if (_mobStateQuery.TryComp(uid, out var mobState) &&
+                _mobState.IsDead(uid, mobState))
+                continue;
+            // Границы спрайта для вычисления оффсетов
+            var bounds = _sprite.GetLocalBounds((uid, sprite));
+            var worldPos = _transform.GetWorldPosition(xform, _xformQuery);
+
+            if (!bounds.Translated(worldPos).Intersects(args.WorldAABB))
+                continue;
+
+            var worldMatrix = Matrix3x2.CreateTranslation(worldPos);
+            var scaledWorld = Matrix3x2.Multiply(scaleMatrix, worldMatrix);
+            var matrix = Matrix3x2.Multiply(rotationMatrix, scaledWorld);
+            handle.SetTransform(matrix);
+
+            // Уровень стаков: 1-5, шаг 9 (0-45) т.к. по коду максимум 45 стаков.
+            var flammable = _flammableQuery.CompOrNull(uid);
+            var level = 1;
+            if (flammable != null)
+
+            {
+                // Делим на 9, деление нужно дробное и округляем вверх до целого
+                level = (int)Math.Ceiling(flammable.FireStacks / 9f);
+                level = Math.Clamp(level, 1, 5);
+            }
+
+            // Цвет огня (по умолчанию оранжевый).
+            var color = Color.Orange;
+            if (_entity.TryGetComponent<RMCFireColorComponent>(uid, out var fireColor))
+                color = fireColor.Color;
+        }
+
+        handle.SetTransform(Matrix3x2.Identity);
     }
 }
