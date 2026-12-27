@@ -36,8 +36,8 @@ public sealed partial class XenoStoriesHudOverlay : Overlay
     private readonly EntityQuery<EntityActiveInvisibleComponent> _invisQuery;
 
     private readonly ResPath _rsiPathBurning = new("/Textures/_Stories/Interface/xeno_burning.rsi");
-
-    public override OverlaySpace Space => OverlaySpace.WorldSpaceBelowFOV;
+    
+    public override OverlaySpace Space => OverlaySpace.WorldSpace; // На рмс так делали
 
     public XenoStoriesHudOverlay()
     {
@@ -125,19 +125,21 @@ public sealed partial class XenoStoriesHudOverlay : Overlay
             var color = Color.Orange;
             if (_entity.TryGetComponent<RMCFireColorComponent>(uid, out var fireColor))
                 color = fireColor.Color;
+
             // Огонь (белый спрайт огня, окрашивается в цвет физического огня).
             var fireIcon = new Rsi(_rsiPathBurning, "BurningIndicator");
             var fireTexture = _sprite.GetFrame(fireIcon, _timing.CurTime);
             var yOffset = (bounds.Height + sprite.Offset.Y) / 2f - (float)fireTexture.Height / EyeManager.PixelsPerMeter * bounds.Height;
             var xOffset = (bounds.Width + sprite.Offset.X) / 2f - (float)fireTexture.Width / EyeManager.PixelsPerMeter * bounds.Width;
-            var position = new Vector2(xOffset, yOffset);
-            handle.DrawTexture(fireTexture, position, color);
 
-            // Смещение
+            // Смещение — ДО создания position
             xOffset += 1.5f;   // вправо
             yOffset += 1.5f;   // вверх
 
-            // Цифра (уже позиционирована внутри спрайтов). 
+            var position = new Vector2(xOffset, yOffset);
+            handle.DrawTexture(fireTexture, position, color);
+
+            // Цифра (уже позиционирована внутри спрайтов).
             var digitIcon = new Rsi(_rsiPathBurning, $"BurningIndicator_num_{level}");
             var digitTexture = _sprite.GetFrame(digitIcon, _timing.CurTime);
             handle.DrawTexture(digitTexture, position, color);
