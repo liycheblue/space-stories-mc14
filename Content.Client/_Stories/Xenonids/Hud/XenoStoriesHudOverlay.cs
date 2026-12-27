@@ -59,7 +59,7 @@ public sealed partial class XenoStoriesHudOverlay : Overlay
         _invisQuery = _entity.GetEntityQuery<EntityActiveInvisibleComponent>();
 
         // Чтобы рисовать поверх моделей
-        ZIndex = 2;
+        ZIndex = 100;
     }
 
     protected override void Draw(in OverlayDrawArgs args)
@@ -134,8 +134,8 @@ public sealed partial class XenoStoriesHudOverlay : Overlay
             handle.DrawTexture(fireTexture, position, color);
 
             // Смещение
-            xOffset += 0.25f;   // вправо
-            yOffset += 0.25f;   // вверх
+            xOffset += 1.5f;   // вправо
+            yOffset += 1.5f;   // вверх
 
             // Цифра (уже позиционирована внутри спрайтов). 
             var digitIcon = new Rsi(_rsiPathBurning, $"BurningIndicator_num_{level}");
