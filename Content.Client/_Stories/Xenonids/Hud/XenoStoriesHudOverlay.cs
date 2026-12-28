@@ -14,6 +14,7 @@ using Content.Shared._RMC14.Stealth;
 using Content.Shared._Stories.Xenonids.Hud;
 using static Robust.Shared.Utility.SpriteSpecifier;
 using Robust.Shared.Configuration;
+using Robust.Shared.Log;                                                               // <===== Временно
 
 namespace Content.Client._Stories.Xenonids.Hud;
 
@@ -23,12 +24,13 @@ public sealed partial class XenoStoriesHudOverlay : Overlay
     [Dependency] private IPlayerManager _players = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private IConfigurationManager _cfg = default!;
+    [Dependency] private ILogManager _logManager = default!;                            // <========= временно
 
     private readonly ContainerSystem _container;
     private readonly MobStateSystem _mobState;
     private readonly SpriteSystem _sprite;
     private readonly TransformSystem _transform;
-
+    private readonly ISawmill _sawmill;
 
     private readonly EntityQuery<OnFireComponent> _onFireQuery;
     private readonly EntityQuery<FlammableComponent> _flammableQuery;
@@ -60,6 +62,8 @@ public sealed partial class XenoStoriesHudOverlay : Overlay
         _xformQuery = _entity.GetEntityQuery<TransformComponent>();
         _invisQuery = _entity.GetEntityQuery<EntityActiveInvisibleComponent>();
         _storiesOffsetQuery = _entity.GetEntityQuery<XenoStoriesHudOffsetComponent>();
+
+        _sawmill = _logManager.GetSawmill("xeno.burning");                            // <========= временно
     }
 
     protected override void Draw(in OverlayDrawArgs args)
@@ -165,7 +169,7 @@ public sealed partial class XenoStoriesHudOverlay : Overlay
                 var frameIcon = new Rsi(_rsiPathBurning, "BurningIndicator_frame");
                 var frameTexture = _sprite.GetFrame(frameIcon, _timing.CurTime);
                 handle.DrawTexture(frameTexture, position, Color.White);
-                Console.WriteLine($"fill: uid={uid}, FireStacks={flammable?.FireStacks}, level={level}");
+                _sawmill.Debug($"fill: uid={uid}, FireStacks={flammable?.FireStacks}, level={level}, state=BurningIndicator_fill_{level}");
 
             }
             else if (style == "shrink")
