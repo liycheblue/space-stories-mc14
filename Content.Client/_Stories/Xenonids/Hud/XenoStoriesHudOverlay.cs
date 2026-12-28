@@ -165,6 +165,8 @@ public sealed partial class XenoStoriesHudOverlay : Overlay
                 var frameIcon = new Rsi(_rsiPathBurning, "BurningIndicator_frame");
                 var frameTexture = _sprite.GetFrame(frameIcon, _timing.CurTime);
                 handle.DrawTexture(frameTexture, position, Color.White);
+                Console.WriteLine($"fill: uid={uid}, FireStacks={flammable?.FireStacks}, level={level}");
+
             }
             else if (style == "shrink")
             {
