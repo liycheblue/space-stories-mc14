@@ -13,6 +13,7 @@ using System.Numerics;
 using Content.Shared._RMC14.Stealth;
 using Content.Shared._Stories.Xenonids.Hud;
 using static Robust.Shared.Utility.SpriteSpecifier;
+using Robust.Shared.Configuration;
 
 namespace Content.Client._Stories.Xenonids.Hud;
 
@@ -21,6 +22,7 @@ public sealed partial class XenoStoriesHudOverlay : Overlay
     [Dependency] private IEntityManager _entity = default!;
     [Dependency] private IPlayerManager _players = default!;
     [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private IConfigurationManager _cfg = default!;
 
     private readonly ContainerSystem _container;
     private readonly MobStateSystem _mobState;
@@ -76,6 +78,8 @@ public sealed partial class XenoStoriesHudOverlay : Overlay
 
         var scaleMatrix = Matrix3x2.CreateScale(new Vector2(1, 1));
         var rotationMatrix = Matrix3Helpers.CreateRotation(-eyeRot);
+        // Стиль огня из настроек
+        var style = _cfg.GetCVar(StoriesXenoHudCVars.BurningIndicatorStyle);
 
         // Перебираем все сущности с OnFireComponent, SpriteComponent, TransformComponent.
         var burning = _entity.AllEntityQueryEnumerator<OnFireComponent, SpriteComponent, TransformComponent>();
@@ -124,30 +128,41 @@ public sealed partial class XenoStoriesHudOverlay : Overlay
             if (_entity.TryGetComponent<RMCFireColorComponent>(uid, out var fireColor))
                 color = fireColor.Color;
 
-            // Огонь (белый спрайт огня, окрашивается в цвет физического огня).
-            var fireIcon = new Rsi(_rsiPathBurning, "BurningIndicator");
-            var fireTexture = _sprite.GetFrame(fireIcon, _timing.CurTime);
-            var yOffset = (bounds.Height + sprite.Offset.Y) / 2f - (float)fireTexture.Height / EyeManager.PixelsPerMeter * bounds.Height;
-            var xOffset = (bounds.Width + sprite.Offset.X) / 2f - (float)fireTexture.Width / EyeManager.PixelsPerMeter * bounds.Width;
-
-            // Смещение — ДО создания position.
-            // Изменил способ. Возможно, не понадобится
-            //xOffset += 1.5f;   // вправо
-            //yOffset += 1.5f;   // вверх
-
-            if (_storiesOffsetQuery.TryComp(uid, out var storiesOffset))
+            if (style == "fill")
             {
-                xOffset += storiesOffset.BurningOffset.X;
-                yOffset += storiesOffset.BurningOffset.Y;
+                // TODO: реализовать fill (back, fill_{level}, frame)
             }
+            else if (style == "shrink")
+            {
+                // TODO: реализовать shrink (shrink_{level})
+            }
+            else
+            {
+                // Огонь (белый спрайт огня, окрашивается в цвет физического огня).
+                var fireIcon = new Rsi(_rsiPathBurning, "BurningIndicator");
+                var fireTexture = _sprite.GetFrame(fireIcon, _timing.CurTime);
+                var yOffset = (bounds.Height + sprite.Offset.Y) / 2f - (float)fireTexture.Height / EyeManager.PixelsPerMeter * bounds.Height;
+                var xOffset = (bounds.Width + sprite.Offset.X) / 2f - (float)fireTexture.Width / EyeManager.PixelsPerMeter * bounds.Width;
 
-            var position = new Vector2(xOffset, yOffset);
-            handle.DrawTexture(fireTexture, position, color);
+                // Смещение — ДО создания position.
+                // Изменил способ. Возможно, не понадобится
+                //xOffset += 1.5f;   // вправо
+                //yOffset += 1.5f;   // вверх
 
-            // Цифра (уже позиционирована внутри спрайтов).
-            var digitIcon = new Rsi(_rsiPathBurning, $"BurningIndicator_num_{level}");
-            var digitTexture = _sprite.GetFrame(digitIcon, _timing.CurTime);
-            handle.DrawTexture(digitTexture, position, color);
+                if (_storiesOffsetQuery.TryComp(uid, out var storiesOffset))
+                {
+                    xOffset += storiesOffset.BurningOffset.X;
+                    yOffset += storiesOffset.BurningOffset.Y;
+                }
+
+                var position = new Vector2(xOffset, yOffset);
+                handle.DrawTexture(fireTexture, position, color);
+
+                // Цифра (уже позиционирована внутри спрайтов).
+                var digitIcon = new Rsi(_rsiPathBurning, $"BurningIndicator_num_{level}");
+                var digitTexture = _sprite.GetFrame(digitIcon, _timing.CurTime);
+                handle.DrawTexture(digitTexture, position, color);
+            }// Конец проверки
 
         } // Сбиваюсь. Тут цикл
         // Нужно после цикла отображать
