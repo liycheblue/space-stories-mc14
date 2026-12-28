@@ -12,5 +12,6 @@
         <options:VoicelinesTab Name="VoicelinesTab" />
         <tabs:AccessibilityTab Name="AccessibilityTab" />
         <tabs:AdminOptionsTab Name="AdminOptionsTab" />
+        <tabs:XenoHudTab Name="XenoHudTab" />
     </TabContainer>
 </DefaultWindow>

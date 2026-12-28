@@ -24,6 +24,7 @@ namespace Content.Client.Options.UI
             Tabs.SetTabTitle(5, Loc.GetString("rmc-ui-options-tab-voicelines")); // RMC14
             Tabs.SetTabTitle(6, Loc.GetString("ui-options-tab-accessibility"));
             Tabs.SetTabTitle(7, Loc.GetString("ui-options-tab-admin"));
+            Tabs.SetTabTitle(8, Loc.GetString("stories-ui-options-tab-xeno-hud")); // Stories-XenoHud
 
             UpdateTabs();
         }
@@ -40,6 +41,7 @@ namespace Content.Client.Options.UI
             TTSTab.Control.ReloadValues(); // Stories-TTS
             VoicelinesTab.Control.ReloadValues();
             AdminOptionsTab.Control.ReloadValues();
+            XenoHudTab.Control.ReloadValues(); // Stories-XenoHud
         }
     }
 }
