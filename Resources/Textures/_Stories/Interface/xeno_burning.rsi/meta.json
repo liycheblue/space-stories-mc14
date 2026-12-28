@@ -1,7 +1,7 @@
 {
     "version": 1,
     "license": "CC-BY-SA-3.0",
-    "copyright": "Burning Indicator and digit 5 by liycheblue. Digits 1-4 taken from https://github.com/cmss13-devs/cmss13/blob/a46fad702be27fedec2b0bca69ed3b316e482095/icons/mob/hud/factions/marine.dmi (ft4 based off previous made by yagwog), modified liycheblue.",
+    "copyright": "Burning Indicator, digit 5-10, Burning Indicator fill, Burning Indicator shirnk  by liycheblue. Digits 1-4 taken from https://github.com/cmss13-devs/cmss13/blob/a46fad702be27fedec2b0bca69ed3b316e482095/icons/mob/hud/factions/marine.dmi (ft4 based off previous made by yagwog), modified liycheblue.",
     "size": {
         "x": 32,
         "y": 32
@@ -12,6 +12,33 @@
         { "name": "BurningIndicator_num_2" },
         { "name": "BurningIndicator_num_3" },
         { "name": "BurningIndicator_num_4" },
-        { "name": "BurningIndicator_num_5" }
+        { "name": "BurningIndicator_num_5" },
+        { "name": "BurningIndicator_num_6" },
+        { "name": "BurningIndicator_num_7" },
+        { "name": "BurningIndicator_num_8" },
+        { "name": "BurningIndicator_num_9" },
+        { "name": "BurningIndicator_num_10" },
+        { "name": "BurningIndicator_back" },
+        { "name": "BurningIndicator_frame" },
+        { "name": "BurningIndicator_fill_1" },
+        { "name": "BurningIndicator_fill_2" },
+        { "name": "BurningIndicator_fill_3" },
+        { "name": "BurningIndicator_fill_4" },
+        { "name": "BurningIndicator_fill_5" },
+        { "name": "BurningIndicator_fill_6" },
+        { "name": "BurningIndicator_fill_7" },
+        { "name": "BurningIndicator_fill_8" },
+        { "name": "BurningIndicator_fill_9" },
+        { "name": "BurningIndicator_fill_10" },
+        { "name": "BurningIndicator_shrink_1" },
+        { "name": "BurningIndicator_shrink_2" },
+        { "name": "BurningIndicator_shrink_3" },
+        { "name": "BurningIndicator_shrink_4" },
+        { "name": "BurningIndicator_shrink_5" },
+        { "name": "BurningIndicator_shrink_6" },
+        { "name": "BurningIndicator_shrink_7" },
+        { "name": "BurningIndicator_shrink_8" },
+        { "name": "BurningIndicator_shrink_9" },
+        { "name": "BurningIndicator_shrink_10" }
     ]
 }
