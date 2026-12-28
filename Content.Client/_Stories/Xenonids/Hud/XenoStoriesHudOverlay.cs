@@ -84,6 +84,7 @@ public sealed partial class XenoStoriesHudOverlay : Overlay
         var rotationMatrix = Matrix3Helpers.CreateRotation(-eyeRot);
         // Стиль огня из настроек
         var style = _cfg.GetCVar(StoriesXenoHudCVars.BurningIndicatorStyle);
+        var colorSetting = _cfg.GetCVar(StoriesXenoHudCVars.BurningIndicatorColor);
 
         // Перебираем все сущности с OnFireComponent, SpriteComponent, TransformComponent.
         var burning = _entity.AllEntityQueryEnumerator<OnFireComponent, SpriteComponent, TransformComponent>();
@@ -116,7 +117,7 @@ public sealed partial class XenoStoriesHudOverlay : Overlay
             var matrix = Matrix3x2.Multiply(rotationMatrix, scaledWorld);
             handle.SetTransform(matrix);
 
-            // Уровень стаков: 1-10, шаг 4.5 (0-45) т.к. по коду максимум 45 стаков
+            // Уровень стаков: 1-10, шаг 4.5 (0-45)
             var flammable = _flammableQuery.CompOrNull(uid);
             var level = 1;
             if (flammable != null)
@@ -127,10 +128,25 @@ public sealed partial class XenoStoriesHudOverlay : Overlay
                 level = Math.Clamp(level, 1, 10);
             }
 
-            // Цвет огня (по умолчанию оранжевый)
-            var color = Color.Orange;
-            if (_entity.TryGetComponent<RMCFireColorComponent>(uid, out var fireColor))
-                color = fireColor.Color;
+            // Цвет огня
+            Color color;
+            if (colorSetting == "adaptive")
+            {
+                color = Color.Orange;
+                if (_entity.TryGetComponent<RMCFireColorComponent>(uid, out var fireColor))
+                    color = fireColor.Color;
+            }
+            else
+            {
+                color = colorSetting switch
+                {
+                    "orange" => Color.Orange,
+                    "red" => Color.Red,
+                    "green" => Color.Lime,
+                    "blue" => Color.Blue,
+                    _ => Color.Orange,
+                };
+            }
 
             // Огонь для вычисления смещений
             var fireIcon = new Rsi(_rsiPathBurning, "BurningIndicator");
