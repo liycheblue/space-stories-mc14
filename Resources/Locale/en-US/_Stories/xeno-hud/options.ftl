@@ -10,3 +10,6 @@ stories-ui-options-xeno-burning-color-orange = Orange
 stories-ui-options-xeno-burning-color-red = Red
 stories-ui-options-xeno-burning-color-green = Green
 stories-ui-options-xeno-burning-color-blue = Blue
+
+stories-ui-options-xeno-burning-style-label = Burning indicator style
+stories-ui-options-xeno-burning-color-label = Burning indicator color

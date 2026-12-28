@@ -150,40 +150,32 @@ public sealed partial class XenoStoriesHudOverlay : Overlay
 
             if (style == "fill")
             {
-                // Задник (свой цвет, не окрашиваем)
+                // Задник
                 var backIcon = new Rsi(_rsiPathBurning, "BurningIndicator_back");
                 var backTexture = _sprite.GetFrame(backIcon, _timing.CurTime);
                 handle.DrawTexture(backTexture, position, Color.White);
 
-                // Заполненность (окрашивается в цвет огня)
+                // Заполненность
                 var fillIcon = new Rsi(_rsiPathBurning, $"BurningIndicator_fill_{level}");
                 var fillTexture = _sprite.GetFrame(fillIcon, _timing.CurTime);
                 handle.DrawTexture(fillTexture, position, color);
 
-                // Огонь (окрашивается)
-                //var fireIcon = new Rsi(_rsiPathBurning, "BurningIndicator");
-                //var fireTexture = _sprite.GetFrame(fireIcon, _timing.CurTime);
-                handle.DrawTexture(fireTexture, position, color);
-
-                // Рамка (свой цвет, поверх)
+                // Рамка
                 var frameIcon = new Rsi(_rsiPathBurning, "BurningIndicator_frame");
                 var frameTexture = _sprite.GetFrame(frameIcon, _timing.CurTime);
                 handle.DrawTexture(frameTexture, position, Color.White);
-                _sawmill.Debug($"fill: uid={uid}, FireStacks={flammable?.FireStacks}, level={level}, state=BurningIndicator_fill_{level}");
 
             }
             else if (style == "shrink")
             {
-                // Только огонь нужного размера (окрашивается)
+                // Только огонь нужного размера
                 var shrinkIcon = new Rsi(_rsiPathBurning, $"BurningIndicator_shrink_{level}");
                 var shrinkTexture = _sprite.GetFrame(shrinkIcon, _timing.CurTime);
                 handle.DrawTexture(shrinkTexture, position, color);
             }
             else
             {
-                // digits (как сейчас)
-                //var fireIcon = new Rsi(_rsiPathBurning, "BurningIndicator");
-                //var fireTexture = _sprite.GetFrame(fireIcon, _timing.CurTime);
+                // digits
                 handle.DrawTexture(fireTexture, position, color);
 
                 var digitIcon = new Rsi(_rsiPathBurning, $"BurningIndicator_num_{level}");

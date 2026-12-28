@@ -6,13 +6,21 @@
 >
     <BoxContainer Orientation="Vertical">
         <ScrollContainer VerticalExpand="True" HorizontalExpand="True">
+            
             <BoxContainer Orientation="Vertical" Margin="8 8 8 8" VerticalExpand="True">
                 <Label Text="{Loc 'stories-ui-options-xeno-hud-label'}" StyleClasses="LabelKeyText" Margin="0 8 0 0" />
-                <BoxContainer Orientation="Vertical" Margin="0 3 0 0">
+                
+                <BoxContainer Orientation="Horizontal" Margin="0 3 0 0">
+                    <Label Text="{Loc 'stories-ui-options-xeno-burning-style-label'}" VerticalAlignment="Center" MinWidth="200" />
                     <ui:OptionDropDown Name="XenoBurningIndicatorStyleDropDown" />
-                    <ui:OptionDropDown Name="XenoBurningIndicatorColorDropDown" />
                 </BoxContainer>
+                
+                <BoxContainer Orientation="Horizontal" Margin="0 3 0 0">
+                    <Label Text="{Loc 'stories-ui-options-xeno-burning-color-label'}" VerticalAlignment="Center" MinWidth="200" />
+                    <ui:OptionDropDown Name="XenoBurningIndicatorColorDropDown" />
+                </BoxContainer>  
             </BoxContainer>
+            
         </ScrollContainer>
         <ui:OptionsTabControlRow Name="Control" Access="Public" />
     </BoxContainer>

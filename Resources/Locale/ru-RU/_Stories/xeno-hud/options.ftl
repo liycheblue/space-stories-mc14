@@ -10,3 +10,6 @@ stories-ui-options-xeno-burning-color-orange = Оранжевый
 stories-ui-options-xeno-burning-color-red = Красный
 stories-ui-options-xeno-burning-color-green = Зелёный
 stories-ui-options-xeno-burning-color-blue = Синий
+
+stories-ui-options-xeno-burning-style-label = Стиль индикатора горения
+stories-ui-options-xeno-burning-color-label = Цвет индикатора горения
