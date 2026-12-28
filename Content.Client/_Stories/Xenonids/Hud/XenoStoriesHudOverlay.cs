@@ -11,6 +11,7 @@ using Robust.Shared.Timing;
 using Robust.Shared.Utility;
 using System.Numerics;
 using Content.Shared._RMC14.Stealth;
+using Content.Shared._Stories.Xenonids.Hud;
 using static Robust.Shared.Utility.SpriteSpecifier;
 
 namespace Content.Client._Stories.Xenonids.Hud;
@@ -34,9 +35,8 @@ public sealed partial class XenoStoriesHudOverlay : Overlay
     private readonly EntityQuery<SpriteComponent> _spriteQuery;
     private readonly EntityQuery<TransformComponent> _xformQuery;
     private readonly EntityQuery<EntityActiveInvisibleComponent> _invisQuery;
-
+    private readonly EntityQuery<XenoStoriesHudOffsetComponent> _storiesOffsetQuery;
     private readonly ResPath _rsiPathBurning = new("/Textures/_Stories/Interface/xeno_burning.rsi");
-    
     public override OverlaySpace Space => OverlaySpace.WorldSpace; // На рмс так делали
 
     public XenoStoriesHudOverlay()
@@ -50,16 +50,14 @@ public sealed partial class XenoStoriesHudOverlay : Overlay
         _transform = _entity.System<TransformSystem>();
 
         // Кэш запросов
-        _onFireQuery = _entity.GetEntityQuery<OnFireComponent>();
+        //_onFireQuery = _entity.GetEntityQuery<OnFireComponent>();
         _flammableQuery = _entity.GetEntityQuery<FlammableComponent>();
         _xenoQuery = _entity.GetEntityQuery<XenoComponent>();
         _mobStateQuery = _entity.GetEntityQuery<MobStateComponent>();
-        _spriteQuery = _entity.GetEntityQuery<SpriteComponent>();
+        //_spriteQuery = _entity.GetEntityQuery<SpriteComponent>();
         _xformQuery = _entity.GetEntityQuery<TransformComponent>();
         _invisQuery = _entity.GetEntityQuery<EntityActiveInvisibleComponent>();
-
-        // Чтобы рисовать поверх моделей
-        ZIndex = 100;
+        _storiesOffsetQuery = _entity.GetEntityQuery<XenoStoriesHudOffsetComponent>();
     }
 
     protected override void Draw(in OverlayDrawArgs args)
@@ -110,15 +108,15 @@ public sealed partial class XenoStoriesHudOverlay : Overlay
             var matrix = Matrix3x2.Multiply(rotationMatrix, scaledWorld);
             handle.SetTransform(matrix);
 
-            // Уровень стаков: 1-5, шаг 9 (0-45) т.к. по коду максимум 45 стаков.
+            // Уровень стаков: 1-10, шаг 4.5 (0-45) т.к. по коду максимум 45 стаков.
             var flammable = _flammableQuery.CompOrNull(uid);
             var level = 1;
             if (flammable != null)
 
             {
-                // Делим на 9, деление нужно дробное и округляем вверх до целого
-                level = (int)Math.Ceiling(flammable.FireStacks / 9f);
-                level = Math.Clamp(level, 1, 5);
+                // Делим на 4.5, деление нужно дробное и округляем вверх до целого
+                level = (int)Math.Ceiling(flammable.FireStacks / 4.5f);
+                level = Math.Clamp(level, 1, 10);
             }
 
             // Цвет огня (по умолчанию оранжевый).
@@ -132,9 +130,16 @@ public sealed partial class XenoStoriesHudOverlay : Overlay
             var yOffset = (bounds.Height + sprite.Offset.Y) / 2f - (float)fireTexture.Height / EyeManager.PixelsPerMeter * bounds.Height;
             var xOffset = (bounds.Width + sprite.Offset.X) / 2f - (float)fireTexture.Width / EyeManager.PixelsPerMeter * bounds.Width;
 
-            // Смещение — ДО создания position
-            xOffset += 1.5f;   // вправо
-            yOffset += 1.5f;   // вверх
+            // Смещение — ДО создания position.
+            // Изменил способ. Возможно, не понадобится
+            //xOffset += 1.5f;   // вправо
+            //yOffset += 1.5f;   // вверх
+
+            if (_storiesOffsetQuery.TryComp(uid, out var storiesOffset))
+            {
+                xOffset += storiesOffset.BurningOffset.X;
+                yOffset += storiesOffset.BurningOffset.Y;
+            }
 
             var position = new Vector2(xOffset, yOffset);
             handle.DrawTexture(fireTexture, position, color);
@@ -144,9 +149,8 @@ public sealed partial class XenoStoriesHudOverlay : Overlay
             var digitTexture = _sprite.GetFrame(digitIcon, _timing.CurTime);
             handle.DrawTexture(digitTexture, position, color);
 
-
-            handle.SetTransform(Matrix3x2.Identity);
-        } // в глаза ебусь. это цикл
-
+        } // Сбиваюсь. Тут цикл
+        // Нужно после цикла отображать
+        handle.SetTransform(Matrix3x2.Identity);
     }
 }
